@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spannungsteiler – Interaktiver Rechner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 14px; background: #f0f2f5; color: #1a1a1a; padding: 24px 16px; }
+  .container { max-width: 820px; margin: 0 auto; }
+
+  .page-title { font-size: 22px; font-weight: 700; color: #1F4E79; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: #666; margin-bottom: 24px; }
+
+  .card { background: #fff; border: 1px solid #dde3ec; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 700; color: #1F4E79; margin-bottom: 14px; }
+
+  .formula-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; background: #EEF5FC; border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; }
+  .formula-main { font-size: 20px; font-weight: 700; color: #1F4E79; }
+  .formula-sub { font-size: 13px; color: #2E75B6; }
+
+  .slider-block { margin-bottom: 12px; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-label { font-size: 13px; color: #555; min-width: 28px; }
+  .slider-row input[type=range] { flex: 1; accent-color: #2E75B6; height: 4px; }
+  .slider-val { font-size: 13px; font-weight: 700; color: #1a1a1a; min-width: 70px; text-align: right; }
+  .slider-desc { font-size: 11px; color: #999; margin-top: 2px; padding-left: 40px; }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .result-card { background: #f7f9fc; border: 1px solid #dde3ec; border-radius: 8px; padding: 12px 16px; }
+  .result-card.highlight { background: #EEF5FC; border-color: #2E75B6; }
+  .result-label { font-size: 11px; color: #888; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .result-val { font-size: 24px; font-weight: 700; color: #1F4E79; }
+  .result-val span { font-size: 13px; font-weight: 400; color: #888; margin-left: 2px; }
+  .result-note { font-size: 11px; color: #888; margin-top: 3px; }
+
+  .schematic { display: block; margin: 0 auto 8px; }
+
+  .praxis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .praxis-item { background: #f7f9fc; border: 1px solid #dde3ec; border-radius: 8px; padding: 12px 16px; }
+  .praxis-item h4 { font-size: 13px; font-weight: 700; color: #1F4E79; margin-bottom: 6px; }
+  .praxis-item p { font-size: 12px; color: #555; line-height: 1.6; }
+
+  .bar-wrap { margin-top: 12px; }
+  .bar-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .bar-track { height: 14px; background: #e8edf5; border-radius: 7px; overflow: hidden; display: flex; }
+  .bar-u1 { background: #2E75B6; border-radius: 7px 0 0 7px; transition: width 0.2s; }
+  .bar-u2 { background: #1D9E75; border-radius: 0 7px 7px 0; transition: width 0.2s; }
+  .bar-legend { display: flex; gap: 16px; margin-top: 5px; font-size: 11px; color: #888; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  @media (max-width: 520px) {
+    .results-grid, .praxis-grid { grid-template-columns: 1fr; }
+    .formula-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-title">Spannungsteiler</div>
+  <div class="page-sub">Maschinenbau – Elektrotechnik | Interaktiver Rechner</div>
+
+  <!-- Schaltbild + Formel -->
+  <div class="card">
+    <div class="card-title">Schaltung &amp; Grundformel</div>
+
+    <svg class="schematic" width="100%" viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Versorgungsleitung links -->
+      <line x1="160" y1="30" x2="80" y2="30" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="80" y1="30" x2="80" y2="270" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="80" y1="270" x2="160" y2="270" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Spannungsquelle Symbol -->
+      <line x1="68" y1="138" x2="92" y2="138" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="73" y1="152" x2="87" y2="152" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="58" y="133" font-family="Arial" font-size="11" fill="#2E75B6">+</text>
+      <text x="58" y="162" font-family="Arial" font-size="11" fill="#2E75B6">−</text>
+      <text x="38" y="148" font-family="Arial" font-size="12" font-weight="700" fill="#1F4E79">Ub</text>
+
+      <!-- Hauptleitung oben -->
+      <line x1="160" y1="30" x2="160" y2="80" stroke="#2E75B6" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- R1 -->
+      <rect x="136" y="80" width="48" height="64" rx="5" fill="none" stroke="#2E75B6" stroke-width="2"/>
+      <text x="160" y="115" font-family="Arial" font-size="13" font-weight="700" fill="#1F4E79" text-anchor="middle" dominant-baseline="central">R1</text>
+
+      <!-- Leitung R1 → Abgriff -->
+      <line x1="160" y1="144" x2="160" y2="180" stroke="#2E75B6" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Abgriffpunkt -->
+      <circle cx="160" cy="180" r="5" fill="#D85A30"/>
+
+      <!-- R2 -->
+      <line x1="160" y1="185" x2="160" y2="196" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+      <rect x="136" y="196" width="48" height="64" rx="5" fill="none" stroke="#1D9E75" stroke-width="2"/>
+      <text x="160" y="231" font-family="Arial" font-size="13" font-weight="700" fill="#085041" text-anchor="middle" dominant-baseline="central">R2</text>
+
+      <!-- Leitung R2 → unten -->
+      <line x1="160" y1="260" x2="160" y2="270" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- U1 Pfeil -->
+      <line x1="122" y1="88" x2="122" y2="136" stroke="#2E75B6" stroke-width="1" stroke-dasharray="3 3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="114" y="115" font-family="Arial" font-size="11" fill="#2E75B6" text-anchor="end">U1</text>
+
+      <!-- U2 Pfeil -->
+      <line x1="122" y1="204" x2="122" y2="252" stroke="#1D9E75" stroke-width="1" stroke-dasharray="3 3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="114" y="230" font-family="Arial" font-size="11" fill="#1D9E75" text-anchor="end">U2</text>
+
+      <!-- Abgriff-Leitung nach rechts -->
+      <line x1="160" y1="180" x2="290" y2="180" stroke="#D85A30" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="160" y1="270" x2="290" y2="270" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Verbraucher RL -->
+      <rect x="290" y="166" width="48" height="64" rx="5" fill="none" stroke="#D85A30" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <text x="314" y="200" font-family="Arial" font-size="12" fill="#993C1D" text-anchor="middle" dominant-baseline="central">RL</text>
+      <line x1="314" y1="230" x2="314" y2="270" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Ua Pfeil -->
+      <line x1="360" y1="180" x2="360" y2="270" stroke="#D85A30" stroke-width="1" stroke-dasharray="3 3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="372" y="222" font-family="Arial" font-size="12" font-weight="700" fill="#993C1D">Ua</text>
+
+      <!-- Stromfluss -->
+      <text x="170" y="55" font-family="Arial" font-size="11" fill="#888">I →</text>
+
+      <!-- Praxis-Hinweis -->
+      <rect x="420" y="80" width="128" height="56" rx="7" fill="#EEF5FC" stroke="#2E75B6" stroke-width="0.8"/>
+      <text x="484" y="101" font-family="Arial" font-size="11" font-weight="700" fill="#1F4E79" text-anchor="middle">Sensor-Schaltung</text>
+      <text x="484" y="116" font-family="Arial" font-size="10" fill="#2E75B6" text-anchor="middle">R2 = NTC / DMS</text>
+      <text x="484" y="129" font-family="Arial" font-size="10" fill="#2E75B6" text-anchor="middle">Ua → Steuerung</text>
+
+      <rect x="420" y="156" width="128" height="44" rx="7" fill="#E8F5EE" stroke="#1D9E75" stroke-width="0.8"/>
+      <text x="484" y="174" font-family="Arial" font-size="11" font-weight="700" fill="#085041" text-anchor="middle">Spannungsversorg.</text>
+      <text x="484" y="189" font-family="Arial" font-size="10" fill="#1D9E75" text-anchor="middle">z. B. 5 V aus 24 V</text>
+    </svg>
+
+    <div class="formula-row">
+      <div class="formula-main">Ua = Ub · R2 / (R1 + R2)</div>
+      <div class="formula-sub">I = Ub / (R1 + R2)</div>
+      <div class="formula-sub">U1 = I · R1 &nbsp;|&nbsp; U2 = I · R2</div>
+    </div>
+  </div>
+
+  <!-- Rechner -->
+  <div class="card">
+    <div class="card-title">Interaktiver Rechner</div>
+
+    <div class="slider-block">
+      <div class="slider-row">
+        <div class="slider-label">Ub</div>
+        <input type="range" min="5" max="48" value="24" id="s-ub" oninput="calc()">
+        <div class="slider-val"><span id="v-ub">24</span> V</div>
+      </div>
+      <div class="slider-desc">Versorgungsspannung (z. B. 24 V Steuerspannung im Maschinenbau)</div>
+    </div>
+    <div class="slider-block">
+      <div class="slider-row">
+        <div class="slider-label">R1</div>
+        <input type="range" min="100" max="10000" step="100" value="1000" id="s-r1" oninput="calc()">
+        <div class="slider-val"><span id="v-r1">1000</span> Ω</div>
+      </div>
+      <div class="slider-desc">Festwiderstand (oberer Widerstand)</div>
+    </div>
+    <div class="slider-block">
+      <div class="slider-row">
+        <div class="slider-label">R2</div>
+        <input type="range" min="100" max="10000" step="100" value="1000" id="s-r2" oninput="calc()">
+        <div class="slider-val"><span id="v-r2">1000</span> Ω</div>
+      </div>
+      <div class="slider-desc">Unterer Widerstand (bei Sensorschaltungen: NTC, DMS, Fotowiderstand)</div>
+    </div>
+
+    <!-- Balken -->
+    <div class="bar-wrap">
+      <div class="bar-label">Spannungsaufteilung</div>
+      <div class="bar-track">
+        <div class="bar-u1" id="bar-u1" style="width:50%"></div>
+        <div class="bar-u2" id="bar-u2" style="width:50%"></div>
+      </div>
+      <div class="bar-legend">
+        <span><span class="dot" style="background:#2E75B6"></span>U1 an R1: <strong id="bl-u1">12.0 V</strong></span>
+        <span><span class="dot" style="background:#1D9E75"></span>U2 = Ua an R2: <strong id="bl-u2">12.0 V</strong></span>
+      </div>
+    </div>
+
+    <div class="results-grid" style="margin-top:16px">
+      <div class="result-card highlight">
+        <div class="result-label">Ausgangsspannung Ua</div>
+        <div class="result-val" id="r-ua">12.00<span>V</span></div>
+        <div class="result-note" id="r-ratio">= 50 % von Ub</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Strom I</div>
+        <div class="result-val" id="r-i">12.00<span>mA</span></div>
+        <div class="result-note" id="r-p">P_ges = 0.288 W</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Spannung U1 an R1</div>
+        <div class="result-val" id="r-u1">12.00<span>V</span></div>
+        <div class="result-note" id="r-p1">P_R1 = 144.0 mW</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Spannung U2 an R2</div>
+        <div class="result-val" id="r-u2">12.00<span>V</span></div>
+        <div class="result-note" id="r-p2">P_R2 = 144.0 mW</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Praxisbeispiele -->
+  <div class="card">
+    <div class="card-title">Praxisbeispiele Maschinenbau</div>
+    <div class="praxis-grid">
+      <div class="praxis-item">
+        <h4>Temperatursensor (NTC)</h4>
+        <p>R1 = Festwiderstand, R2 = NTC-Widerstand.<br>Bei steigender Temperatur sinkt R2 → Ua sinkt.<br>Die Steuerung wertet Ua aus.</p>
+      </div>
+      <div class="praxis-item">
+        <h4>Drucksensor (Dehnmessstreifen)</h4>
+        <p>R2 = DMS, verändert sich bei Verformung.<br>Ua proportional zum Druck.<br>Messverstärker liest das Signal aus.</p>
+      </div>
+      <div class="praxis-item">
+        <h4>Spannungsanpassung</h4>
+        <p>24 V Steuerspan­nung auf 5 V für Mikrocontroller reduzieren.<br>R1/R2 so wählen: Ua = 5 V.</p>
+      </div>
+      <div class="praxis-item">
+        <h4>Potenziometer</h4>
+        <p>Variabler Spannungsteiler: Schleifer stellt R1/R2-Verhältnis stufenlos ein.<br>Einsatz: Drehzahlsteuerung, Sollwertvorgabe.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function calc() {
+  const ub = +document.getElementById('s-ub').value;
+  const r1 = +document.getElementById('s-r1').value;
+  const r2 = +document.getElementById('s-r2').value;
+  document.getElementById('v-ub').textContent = ub;
+  document.getElementById('v-r1').textContent = r1;
+  document.getElementById('v-r2').textContent = r2;
+
+  const i = ub / (r1 + r2);
+  const u2 = i * r2;
+  const u1 = i * r1;
+  const pct = Math.round(r2 / (r1 + r2) * 100);
+
+  document.getElementById('r-ua').innerHTML = u2.toFixed(2) + '<span>V</span>';
+  document.getElementById('r-ratio').textContent = '= ' + pct + ' % von Ub';
+  document.getElementById('r-i').innerHTML = (i * 1000).toFixed(2) + '<span>mA</span>';
+  document.getElementById('r-p').textContent = 'P_ges = ' + (ub * i).toFixed(3) + ' W';
+  document.getElementById('r-u1').innerHTML = u1.toFixed(2) + '<span>V</span>';
+  document.getElementById('r-p1').textContent = 'P_R1 = ' + (u1 * i * 1000).toFixed(1) + ' mW';
+  document.getElementById('r-u2').innerHTML = u2.toFixed(2) + '<span>V</span>';
+  document.getElementById('r-p2').textContent = 'P_R2 = ' + (u2 * i * 1000).toFixed(1) + ' mW';
+
+  document.getElementById('bar-u1').style.width = (100 - pct) + '%';
+  document.getElementById('bar-u2').style.width = pct + '%';
+  document.getElementById('bl-u1').textContent = u1.toFixed(1) + ' V';
+  document.getElementById('bl-u2').textContent = u2.toFixed(1) + ' V';
+}
+calc();
+</script>
+</body>
+</html>
